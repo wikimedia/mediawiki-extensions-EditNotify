@@ -60,26 +60,6 @@ class ENPageComponent {
 	}
 
 	/**
-	 * @return string
-	 */
-	public function toWikitext() {
-		if ( $this->mIsTemplate ) {
-			$wikitext = '{{' . $this->mTemplateName;
-			foreach ( $this->mFields as $fieldName => $fieldValue ) {
-				if ( is_numeric( $fieldName ) ) {
-					$wikitext .= '|' . $fieldValue;
-				} else {
-					$wikitext .= "\n|$fieldName=$fieldValue";
-				}
-			}
-			$wikitext .= "\n}}";
-			return $wikitext;
-		} else {
-			return $this->mFreeText;
-		}
-	}
-
-	/**
 	 * @param bool $isSimplified
 	 * @return string
 	 */
@@ -104,7 +84,11 @@ class ENPageComponent {
 					}
 				} elseif ( $wgDataTransferViewXMLParseFields ) {
 					// Avoid table of contents and "edit" links
-					$fieldValue = $parser->parse( "__NOTOC__ __NOEDITSECTION__\n" . $fieldValue, $wgTitle, ParserOptions::newFromAnon() )->getText();
+					$fieldValue = $parser->parse(
+						"__NOTOC__ __NOEDITSECTION__\n" . $fieldValue,
+						$wgTitle,
+						ParserOptions::newFromAnon()
+					)->getContentHolderText();
 				}
 				if ( $isSimplified ) {
 					if ( is_numeric( $fieldName ) ) {
@@ -143,7 +127,11 @@ class ENPageComponent {
 					$freeText = $mw->replace( '', $freeText );
 				}
 				// Avoid "edit" links.
-				$freeText = $parser->parse( "__NOTOC__ __NOEDITSECTION__\n" . $freeText, $wgTitle, ParserOptions::newFromAnon() )->getText();
+				$freeText = $parser->parse(
+					"__NOTOC__ __NOEDITSECTION__\n" . $freeText,
+					$wgTitle,
+					ParserOptions::newFromAnon()
+				)->getContentHolderText();
 			} else {
 				$freeText = $this->mFreeText;
 			}

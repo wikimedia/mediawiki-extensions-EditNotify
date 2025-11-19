@@ -2,7 +2,9 @@
 
 use EchoAttributeManager as AttributeManager;
 use EchoUserLocator as UserLocator;
-use MediaWiki\MediaWikiServices;
+use MediaWiki\Revision\RenderedRevision;
+use MediaWiki\Title\Title;
+use MediaWiki\User\UserIdentity;
 
 class EditNotifyHooks {
 	/**
@@ -224,47 +226,35 @@ class EditNotifyHooks {
 	}
 
 	/**
-	 * Helper function to get "replica database" connection.
-	 * @return IDatabase
-	 */
-	public static function getReadDB() {
-		$lbFactory = MediaWikiServices::getInstance()->getDBLoadBalancerFactory();
-		if ( method_exists( $lbFactory, 'getReplicaDatabase' ) ) {
-			// MW 1.40+
-			return $lbFactory->getReplicaDatabase();
-		} else {
-			return $lbFactory->getMainLB()->getConnection( DB_REPLICA );
-		}
-	}
-
-	/**
 	 * @param RenderedRevision $renderedRevision
 	 * @param UserIdentity $user
 	 * @param CommentStoreComment $summary
 	 * @param int $flags
 	 * @param Status $hookStatus
 	 */
-	public static function onMultiContentSave( MediaWiki\Revision\RenderedRevision $renderedRevision, MediaWiki\User\UserIdentity $user,
-		CommentStoreComment $summary, $flags, Status $hookStatus ) {
+	public static function onMultiContentSave(
+		RenderedRevision $renderedRevision,
+		UserIdentity $user,
+		CommentStoreComment $summary,
+		$flags,
+		Status $hookStatus
+	) {
 		global $wgEditNotifyAlerts;
 
 		$revisionRecord = $renderedRevision->getRevision();
 		$content = $revisionRecord->getContent( MediaWiki\Revision\SlotRecord::MAIN );
-		if ( $content instanceof TextContent ) {
-			$text = $content->getText();
-		} else {
+		if ( !( $content instanceof TextContent ) ) {
 			return;
 		}
 
-		$pageIdentity = $revisionRecord->getPage();
-		$title = MediaWiki\Title\Title::newFromPageIdentity( $pageIdentity );
-
+		$page = $revisionRecord->getPage();
+		$title = Title::newFromPageIdentity( $page );
 		$existingPageStructure = ENPageStructure::newFromTitle( $title );
 
 		$newPageStructure = new ENPageStructure;
-		$newPageStructure->parsePageContents( $text );
+		$newPageStructure->parsePageContents( $content->getText() );
 
-		if ( !$title->exists() ) {
+		if ( !$page->exists() ) {
 			return;
 		}
 
@@ -285,14 +275,10 @@ class EditNotifyHooks {
 			$newFieldNames = array_keys( $newField );
 			$existingFieldNames = array_keys( $existingField );
 
-			$newFieldValues = array_values( $newField );
-			$existingFieldValues = array_values( $existingField );
-
 			$fieldNames = array_unique( array_merge( $newFieldNames, $existingFieldNames ), SORT_REGULAR );
 			$changedFields = $addedFields = $removedFields = [];
 
-			foreach ( $fieldNames as $key => $name ) {
-
+			foreach ( $fieldNames as $name ) {
 				// Alert for modified fields
 				if ( isset( $newField[$name] ) && isset( $existingField[$name] ) ) {
 					if ( strcmp( $newField[$name], $existingField[$name] ) !== 0 ) {
@@ -305,11 +291,9 @@ class EditNotifyHooks {
 						$removedFields[$name] = $existingField[$name];
 					}
 				}
-
-				$modifiedFields = array_merge( $changedFields, $addedFields, $removedFields );
 			}
 
-			if ( count( $changedFields ) + count( $addedFields ) + count( $removedFields ) <= 0 ) {
+			if ( !$changedFields && !$addedFields && !$removedFields ) {
 				return;
 			}
 
@@ -317,7 +301,7 @@ class EditNotifyHooks {
 			// This shouldn't happen, but if it does happen (due
 			// to some problem with storage in the templatelinks
 			// table), just exit.
-			if ( count( $templatesOnThisPage ) == 0 || $templatesOnThisPage[0] == null ) {
+			if ( !$templatesOnThisPage || $templatesOnThisPage[0] == null ) {
 				return;
 			}
 			$template = $templatesOnThisPage[0]->getText();
@@ -712,8 +696,6 @@ class EditNotifyHooks {
 		// essentially the "else" block, since the "if" returns true at the end
 		/** Notification for edit in non template pages */
 
-		$handleNamespaceAlert = false;
-		$handleNamespace = false;
 		$namespace = $title->getNsText();
 		$categories = $title->getParentCategories();
 
@@ -733,11 +715,9 @@ class EditNotifyHooks {
 					}
 				}
 				if ( $handleNamespaceAlert ) {
-					$handleNamespace = false;
+					$handleNamespace = !array_key_exists( 'template', $namespaceAlert ) ||
+						!array_key_exists( 'templateField', $namespaceAlert );
 
-					if ( ( array_key_exists( 'template', $namespaceAlert ) && array_key_exists( 'templateField', $namespaceAlert ) ) == false ) {
-						$handleNamespace = true;
-					}
 					if ( $handleNamespace &&
 						array_key_exists( 'namespace', $namespaceAlert )
 					) {
@@ -780,13 +760,8 @@ class EditNotifyHooks {
 				}
 
 				if ( $handleCategoryAlert ) {
-					$handleCategory = false;
-
-					if ( !array_key_exists( 'template', $categoryAlert ) ||
-						!array_key_exists( 'templateField', $categoryAlert )
-					) {
-						$handleCategory = true;
-					}
+					$handleCategory = !array_key_exists( 'template', $categoryAlert ) ||
+						!array_key_exists( 'templateField', $categoryAlert );
 
 					if ( $handleCategory &&
 						array_key_exists( 'category', $categoryAlert )
@@ -839,11 +814,8 @@ class EditNotifyHooks {
 			}
 			/** Check for template, template field and template value */
 			if ( $handleAllPagesAlert ) {
-				$handleAllPages = false;
-
-				if ( ( array_key_exists( 'template', $allPagesAlert ) && array_key_exists( 'templateField', $allPagesAlert ) ) == false ) {
-					$handleAllPages = true;
-				}
+				$handleAllPages = !array_key_exists( 'template', $allPagesAlert ) ||
+					!array_key_exists( 'templateField', $allPagesAlert );
 
 				// Check for the namespace and get users from the array
 				if ( $handleAllPages &&
@@ -858,7 +830,6 @@ class EditNotifyHooks {
 		}
 		$allPagesUserArray = array_unique( array_diff( $allPagesUserArray, $notifiedUsers ) );
 
-		$notifiedUsers = array_merge( $notifiedUsers, $allPagesUserArray );
 		if ( empty( $allPagesUserArray ) == false ) {
 			foreach ( $allPagesUserArray as $allPagesUser ) {
 				self::pageEditNotify( $title, 'edit-notify', $allPagesUser, 'all pages' );

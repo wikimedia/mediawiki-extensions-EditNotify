@@ -1,11 +1,11 @@
 <?php
 
 use MediaWiki\MediaWikiServices;
+use MediaWiki\Title\Title;
 
 /**
  * Most of the code in this page is copied from the Data Transfer extension.
  */
-
 class ENPageStructure {
 	/** @var Title|null */
 	public $mPageTitle;
@@ -236,14 +236,6 @@ class ENPageStructure {
 		}
 	}
 
-	public function toWikitext() {
-		$wikitext = '';
-		foreach ( $this->mComponents as $pageComponent ) {
-			$wikitext .= $pageComponent->toWikitext() . "\n";
-		}
-		return trim( $wikitext );
-	}
-
 	/**
 	 * @param bool $isSimplified
 	 * @return string
@@ -259,7 +251,11 @@ class ENPageStructure {
 		$articleID = $this->mPageTitle->getArticleID();
 		$pageName = $this->mPageTitle->getText();
 		if ( $isSimplified ) {
-			return Xml::tags( $page_str, null, Xml::tags( $id_str, null, $articleID ) . Xml::tags( $title_str, null, $pageName ) . $bodyXML );
+			return Xml::tags( $page_str, null,
+				Xml::tags( $id_str, null, $articleID ) .
+				Xml::tags( $title_str, null, $pageName ) .
+				$bodyXML
+			);
 		} else {
 			return Xml::tags( $page_str, [ $id_str => $articleID, $title_str => $pageName ], $bodyXML );
 		}
