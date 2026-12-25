@@ -1,0 +1,30 @@
+{
+	"@metadata": {
+		"authors": [
+			"Tauqeerkhansurani"
+		]
+	},
+	"editnotify-desc": "صفحہ بݨاوݨ یا سدھارݨ دی اطلاع کیتے توسیع",
+	"editnotify-page-edit-label": "تبدیلیاں ݙیکھو",
+	"editnotify-title-message": "صفحہ بدل ڳیا",
+	"editnotify-title-message-page-create": "صفحہ سدھر ڳیا",
+	"editnotify-flyout-message": "صفحہ سدھارݨ دی اطلاع",
+	"editnotify-flyout-message-page-create": "صفحہ بݨاوݨ دی اطلاع",
+	"editnotify-primary-message": "صفحہ ݙیکھو:",
+	"editnotify-email-subject-message": "صفحہ \"$2\" بدل ڳیا",
+	"editnotify-email-subject-message-page-create": "صفحہ \"$2\" بݨ ڳیا",
+	"editnotify-email-subject-message-template": "صفحہ \"$2\": \"$3\" دی قدر \"$4\" وچ بدل ڳئی",
+	"editnotify-email-body-message": "صفحہ \"$1\" وچ ترمیم کیتی ڳئی۔ تہاکوں ایہ اطلاع ملدی پئی ہے کیوں جو تساں \"$2\" وچ ایں سرگرمی کوں ݙیکھدے پئے ہو۔",
+	"editnotify-email-body-message-page-create": "صفحہ \"$1\" بݨایا ڳیا۔ تہاکوں ایہ اطلاع ملدی پئی ہے کیوں جو تساں صفحے بݨاوݨ وچ ایں سرگرمی کوں ݙیکھدے پئے ہو۔",
+	"editnotify-email-body-message-template": "قدر \"$1\" کوں صفحہ \"$5\" وچ سانچہ \"$4\" وچ \"$2\" توں \"$3\" کر ݙتا ڳیا۔ تہاکوں ایہ اطلاع ملدی پئی ہے کیوں جو تساں \"$6\" وچ ایں سرگرمی کوں ݙیکھدے پئے ہو۔",
+	"notification-header-edit-notify-page-create": "صفحہ \"$3\" بݨایا ڳیا",
+	"notification-header-edit-notify": "صفحہ \"$3\" بدلایا ڳیا",
+	"notification-header-edit-notify-namespace": "صفحہ \"$3\" بدلایا ڳیا",
+	"notification-header-edit-notify-category": "صفحہ \"$3\" بدلایا ڳیا",
+	"notification-header-edit-notify-template": "قدر \"$3\" کوں صفحہ \"$7\" وچ سانچہ \"$6\" وچ \"$4\" توں \"$5\" کر ݙتا ڳیا",
+	"notification-header-edit-notify-template-namespace": "قدر \"$3\" کوں صفحہ \"$7\" وچ سانچہ \"$6\" وچ \"$4\" توں \"$5\" کر ݙتا ڳیا",
+	"notification-header-edit-notify-template-category": "قدر \"$3\" کوں صفحہ \"$7\" وچ سانچہ \"$6\" وچ \"$4\" توں \"$5\" کر ݙتا ڳیا",
+	"notification-header-edit-notify-template-value": "قدر \"$3\" کوں صفحہ \"$7\" وچ سانچہ \"$6\" وچ \"$4\" توں \"$5\" کر ݙتا ڳیا",
+	"notification-header-edit-notify-template-value-namespace": "قدر \"$3\" کوں صفحہ \"$7\" وچ سانچہ \"$6\" وچ \"$4\" توں \"$5\" کر ݙتا ڳیا",
+	"notification-header-edit-notify-template-value-category": "قدر \"$3\" کوں صفحہ \"$7\" وچ سانچہ \"$6\" وچ \"$4\" توں \"$5\" کر ݙتا ڳیا"
+}
